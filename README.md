@@ -40,6 +40,10 @@ certificates ─┘                                              │
 | `eval.py` | Scores modes on generated disputes |
 | `app.py` | Streamlit demo |
 
+## Try it in the browser
+
+`web/` holds a no-install interactive demo (JavaScript port of the engine and the rule-based proposer). Open `web/index.html` in a browser: pick a random dispute or play the borrower, run the agent, and run the 40-dispute evaluation. The Claude proposer runs only in the Python version.
+
 ## Run it
 
 ```bash

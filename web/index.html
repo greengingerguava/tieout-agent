@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tie-out agent demo</title>
+<meta name="claude:search" content="An interactive demo of a borrowing base tie-out agent for private credit. Pick or build a dispute between a lender's and a borrower's certificate, run the agent, and see which agreement conventions explain the gap to the cent, with a dollar waterfall, the loans that changed eligibility and a draft email. Steel-grey control-room panels with a red accent, plus a 40-dispute evaluation you can run in the browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--ink:light-dark(#0b0c0d,#eef1f3);--panel:light-dark(#d5dbe0,#252a2f);--soft:light-dark(#eef1f3,#1d2125);--mute:light-dark(#4a535b,#a7b0b8);--line:light-dark(#b9c1c8,#3a4148);--red:#e8251a;--redink:light-dark(#c41c12,#ff5a4f);--ok:light-dark(#0b0c0d,#eef1f3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:600;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(24px,3vw,32px)}h3{font-size:18px;line-height:1.2}
+p{margin:0 0 12px;max-width:70ch}
+a{color:inherit;text-underline-offset:3px}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--panel);padding-bottom:24px}
+header .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+header p{margin:10px 0 0;font-size:17px}
+.note{font-size:13px;color:var(--mute);margin:6px 0 0}
+.gh{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:2px solid var(--ink);font-weight:600;text-decoration:none}
+.gh:hover{background:var(--ink);color:var(--bg)}
+main.band{padding-top:24px}
+.desk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;align-items:start}
+@media(max-width:900px){.desk{grid-template-columns:minmax(0,1fr)}}
+.readout{background:var(--panel);padding:20px}
+.tabs{display:flex;gap:0;margin-bottom:16px;border:2px solid var(--ink)}
+.tabs label{flex:1;text-align:center;min-height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:600;padding:0 8px}
+.tabs input{position:absolute;opacity:0;pointer-events:none}
+.tabs label:has(input:checked){background:var(--ink);color:var(--bg)}
+.tabs label:has(input:focus-visible){outline:3px solid var(--red);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:12px}
+.field{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:500}
+input[type=number],select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);min-height:44px;padding:8px 10px;border-radius:0}
+input[type=number]{width:7.5em}
+.check{display:flex;gap:10px;align-items:center;font-size:15px;min-height:44px;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--red)}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;border-radius:0}
+button:hover{background:var(--ink);color:var(--bg)}
+button.go{background:var(--red);border-color:var(--red);color:#fff;font-size:17px;padding:0 22px}
+button.go:hover{background:#c41c12;border-color:#c41c12}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.knobs{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-bottom:8px}
+.knob{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:8px;align-items:center;font-size:14px}
+.knob span small{display:block;color:var(--mute);font-size:13px}
+.knob select.changed{border:2px solid var(--red)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:7px 6px;text-align:right;border-bottom:1px solid var(--line);font-size:14px}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--mute);font-size:13px}
+td.diff{color:var(--redink);font-weight:600}
+#certs td,#certs th{padding:7px 4px;font-size:13.5px}#certs td:not(:first-child){white-space:nowrap}
+tr.bb td{font-weight:700;border-bottom:2px solid var(--ink)}
+.gap{margin:18px 0 16px}
+.gap b{display:block;font-family:"Inter Tight",Inter,sans-serif;font-size:clamp(36px,5vw,52px);line-height:1;color:var(--redink)}
+.gap span{font-size:15px}
+.runrow{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.result{min-height:300px}
+.status{padding:18px 20px;background:var(--ink);color:var(--bg)}
+.status.bad{background:var(--red);color:#fff}
+.status.idle{background:var(--soft);color:var(--ink)}
+.status h2{font-size:clamp(24px,3vw,30px)}
+.status p{margin:6px 0 0}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.metrics div{padding:12px 14px;border-right:1px solid var(--line)}
+.metrics div:last-child{border-right:0}
+.metrics b{display:block;font-family:"Inter Tight",Inter,sans-serif;font-size:26px;line-height:1.1}
+.metrics span{font-size:13px;color:var(--mute)}
+.strip{border-bottom:1px solid var(--line);padding:12px 0}
+.strip .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;align-items:baseline}
+.strip .amt{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.strip .bar{height:10px;background:var(--soft);margin:8px 0 6px}
+.strip .bar i{display:block;height:100%;background:var(--ink)}
+.strip.res .bar i{background:var(--red)}
+.strip .meta{font-size:13px;color:var(--mute)}
+.strip.end{border-bottom:2px solid var(--ink)}
+.tag{font-size:13px;font-weight:600;padding:2px 8px;background:var(--panel);white-space:nowrap}
+.tag.red{background:var(--red);color:#fff}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.loans{margin:4px 0 8px}
+.sec{margin-top:20px}
+.sec h3{margin-bottom:8px}
+textarea{width:100%;min-height:210px;line-height:1.5;resize:vertical}
+.copyrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.key{padding:12px 0}
+.key ul{margin:6px 0 10px;padding-left:20px}
+.verdict{font-weight:600}
+.ranked{font-size:14px;margin:0 0 12px;padding-left:22px}
+.how{background:var(--panel)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-top:20px;background:var(--line)}
+@media(max-width:800px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:460px){.steps{grid-template-columns:minmax(0,1fr)}}
+.steps div{background:var(--bg);padding:16px}
+.steps b{display:block;font-family:"Inter Tight",Inter,sans-serif;font-size:20px;margin-bottom:6px}
+.steps p{font-size:15px;margin:0}
+.steps .llm{color:var(--redink);font-weight:600}
+.evalgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:24px;align-items:start;margin-top:16px}
+@media(max-width:800px){.evalgrid{grid-template-columns:minmax(0,1fr)}}
+.prog{height:10px;background:var(--soft);margin:12px 0}
+.prog i{display:block;height:100%;width:0;background:var(--red)}
+.agree{font-size:15px;max-width:80ch}
+.agree h4{margin:16px 0 4px;font-size:15px}
+.agree ul{margin:0;padding-left:20px}
+footer.band{padding-block:24px;font-size:14px;color:var(--mute)}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.knob{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.strip .bar i,.prog i{transition:width .35s ease}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div>
+      <h1>Tie-out agent</h1>
+      <p>A borrower's certificate says one borrowing base and your recomputation says another. The agent finds which agreement conventions explain the gap, to the cent, and drafts the email.</p>
+      <p class="note">Runs entirely in your browser on a synthetic tape of 3,000 loans and a short mock credit agreement. No real data.</p>
+    </div>
+    <a class="gh" href="https://github.com/greengingerguava/tieout-agent">Code on GitHub</a>
+  </div>
+</header>
+
+<main class="band">
+ <div class="wrap desk">
+  <section class="readout" aria-label="Dispute">
+    <div class="tabs" role="radiogroup" aria-label="Scenario">
+      <label><input type="radio" name="tab" id="tab-random" value="random" checked> Random dispute</label>
+      <label><input type="radio" name="tab" id="tab-borrower" value="borrower"> Play the borrower</label>
+    </div>
+
+    <div id="p-random">
+      <div class="row">
+        <label class="field" for="seed">Dispute number<input type="number" id="seed" value="1012" min="1" max="999999"></label>
+        <label class="field" for="causes">Hidden causes<select id="causes"><option value="0">1 to 3</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+        <button type="button" id="next">Next dispute</button>
+      </div>
+      <label class="check"><input type="checkbox" id="offmenu"> Borrower also used a stale tape (a cause the agent has no rule for)</label>
+    </div>
+
+    <div id="p-borrower" hidden>
+      <p style="font-size:15px">Change how the borrower read the agreement. The agent never sees these choices, only the two certificates.</p>
+      <div class="knobs" id="knobs"></div>
+      <label class="check"><input type="checkbox" id="offmenu2"> Also drop 8 loans from the borrower's tape</label>
+      <button type="button" id="reset">Back to the agreement</button>
+    </div>
+
+    <div class="gap" id="gap"></div>
+    <div class="scroll">
+      <table id="certs"><thead><tr><th>Certificate line</th><th>Lender</th><th>Borrower</th><th>Diff</th></tr></thead><tbody></tbody></table>
+    </div>
+    <div class="runrow" style="margin-top:18px">
+      <label class="field" for="mode">Proposer<select id="mode"><option value="heuristic">Ranked by line differences</option><option value="brute">Brute force, no ranking</option></select></label>
+      <button type="button" class="go" id="run">Run tie-out agent</button>
+    </div>
+  </section>
+
+  <section class="result" id="result" aria-live="polite"></section>
+ </div>
+</main>
+
+<section class="band how">
+  <div class="wrap">
+    <h2>The model proposes, code decides what is true</h2>
+    <div class="steps">
+      <div><b>Recompute</b><p>The agreement is code. The engine applies all five eligibility tests, the concentration limit, the advance rate and the rounding rule to every loan.</p></div>
+      <div><b>Propose</b><p>A proposer ranks 18 ways the borrower might have read the agreement differently, using only which certificate lines moved. <span class="llm">In the GitHub version Claude does this step.</span></p></div>
+      <div><b>Test exactly</b><p>Code tries combinations of up to three, best-ranked first. A fit counts only if all six lines match to the cent.</p></div>
+      <div><b>Explain or refuse</b><p>The answer is a dollar waterfall, the loans that changed status and a draft email. If nothing fits, it says so and asks for the loan file.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="evaluation">
+  <div class="wrap">
+    <h2>Test it on 40 disputes</h2>
+    <div class="evalgrid">
+      <div>
+        <p>Each dispute plants one to three hidden conventions, so there is an answer key. Every fifth dispute also uses a stale tape, where the right answer is to refuse to force a fit.</p>
+        <button type="button" class="go" id="evalbtn">Run the evaluation</button>
+        <div class="prog" aria-hidden="true"><i id="progbar"></i></div>
+        <p class="note" id="evalnote">Takes about a second.</p>
+      </div>
+      <div class="scroll" id="evalout"></div>
+    </div>
+    <p class="note" style="margin-top:16px">The search space here is small, so brute force solves every case too; the ranking matters once conventions come from real contracts. This page's random tape differs from the Python one, so its figures differ slightly from the README.</p>
+  </div>
+</section>
+
+<section class="band how">
+  <div class="wrap">
+    <details>
+      <summary>Read the mock credit agreement</summary>
+      <div class="agree">
+        <p>Lender: Northbridge Credit Fund I. Borrower: Meridian Receivables SPV LLC. An invented agreement written for this demo.</p>
+        <h4>§1.01 Eligible Receivable, as of the Cut-off Date</h4>
+        <ul><li>(a) not more than 60 days past due, measured from its contractual due date</li><li>(b) obligor FICO at origination of at least 600</li><li>(c) obligor not in an Excluded State (New York and Illinois)</li><li>(d) not modified, extended or re-aged</li><li>(e) originated on or before the Cut-off Date</li></ul>
+        <h4>§1.02 Outstanding Balance</h4><p>Unpaid principal, excluding accrued interest, fees and late charges.</p>
+        <h4>§1.03 Cut-off Date</h4><p>For the June 2026 report, 30 June 2026.</p>
+        <h4>§2.01 Borrowing Base</h4><p>Advance rate of 85% multiplied by (Eligible Pool Balance minus Excess Concentration Amount).</p>
+        <h4>§2.02 Excess Concentration</h4><p>For each obligor, the amount by which its eligible balance exceeds 2.0% of the Eligible Pool Balance, summed over obligors.</p>
+        <h4>§2.03 Rounding</h4><p>Rounded down to the nearest whole dollar.</p>
+        <h4>Amendment No. 1, 1 March 2026</h4><p>§2.02 amended by replacing 1.5% with 2.0%.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<footer class="band"><div class="wrap">Built by Gauri as an independent prototype. Synthetic data only. Not affiliated with any lender.</div></footer>
+
+<script src="engine.js"></script>
+<script>
+{
+const T = window.Tieout, $ = id => document.getElementById(id);
+const tape = T.makeTape(3000, 7);
+let dispute = null, last = null;
+
+// knob selects for "play the borrower"
+$('knobs').innerHTML = T.KNOBS.map(k => {
+  const opts = [T.LENDER[k.name], ...k.alts].map((v, i) => `<option value="${i}">${k.show(v)}${i ? '' : ' (agreement)'}</option>`).join('');
+  return `<label class="knob" for="k-${k.name}"><span>${k.label}<small>${k.clause}</small></span><select id="k-${k.name}" data-knob="${k.name}">${opts}</select></label>`;
+}).join('');
+
+const tab = () => $('tab-borrower').checked ? 'borrower' : 'random';
+
+function build() {
+  if (tab() === 'random') {
+    const s = Math.max(1, parseInt($('seed').value, 10) || 1);
+    dispute = T.makeDispute(tape, s, +$('causes').value || null, $('offmenu').checked);
+  } else {
+    const picks = [];
+    T.KNOBS.forEach(k => {
+      const sel = $('k-' + k.name), i = +sel.value;
+      sel.classList.toggle('changed', i > 0);
+      if (i > 0) picks.push(T.HYP[T.HYPS.find(h => h.knob === k.name && h.value === k.alts[i - 1]).id]);
+    });
+    dispute = T.customDispute(tape, picks, $('offmenu2').checked, 4242);
+  }
+  drawCerts();
+}
+
+function short(x) { const a = Math.abs(x), s = x < 0 ? '−$' : '$'; return a >= 1e6 ? s + (a / 1e6).toFixed(2) + 'M' : a >= 1e4 ? s + (a / 1e3).toFixed(1) + 'k' : T.money(x); }
+function fmtLine(k, v) { return k === 'advance_rate' ? (v * 100).toFixed(0) + '%' : T.money(v); }
+
+function drawCerts() {
+  const { lender: L, borrower: B } = dispute;
+  $('certs').tBodies[0].innerHTML = T.LINES.map(k => {
+    const d = T.r2(B[k] - L[k]);
+    const ds = k === 'advance_rate' ? (Math.abs(d) > 1e-9 ? ((d > 0 ? '+' : '−') + Math.abs(d * 100).toFixed(0) + ' pts') : '') : (Math.abs(d) >= 0.005 ? (d > 0 ? '+' : '') + short(d) : '');
+    return `<tr class="${k === 'borrowing_base' ? 'bb' : ''}"><td>${T.LINE_LABEL[k]}</td><td>${fmtLine(k, L[k])}</td><td>${fmtLine(k, B[k])}</td><td class="diff">${ds}</td></tr>`;
+  }).join('');
+  const gap = T.r2(B.borrowing_base - L.borrowing_base);
+  $('gap').innerHTML = Math.abs(gap) < 0.005 && T.same(L, B)
+    ? `<b style="color:var(--ink)">$0.00</b><span>The certificates match line for line. Nothing to explain.</span>`
+    : `<b>${gap >= 0 ? '+' : ''}${T.money(gap)}</b><span>The borrower claims ${gap >= 0 ? 'more' : 'less'} borrowing capacity than your recomputation (${T.money(L.borrowing_base)}).</span>`;
+}
+
+function idle(msg) {
+  last = null;
+  $('result').innerHTML = `<div class="status idle"><h2>Ready</h2><p>${msg}</p></div>`;
+}
+
+function run() {
+  if (T.same(dispute.lender, dispute.borrower)) { idle('The certificates already agree. Change a convention to create a dispute.'); return; }
+  const r = last = T.runTieout(tape, dispute, $('mode').value);
+  const ok = r.res.solutions.length > 0, L = dispute.lender, B = dispute.borrower;
+  const steps = r.steps, maxD = Math.max(1, ...steps.map(s => Math.abs(s.delta)), r.res.residual ? Math.abs(r.res.residual.borrowing_base) : 0);
+  const head = ok
+    ? `<div class="status"><h2>Explained to the cent</h2><p>${steps.length} convention difference${steps.length > 1 ? 's' : ''} reproduce${steps.length > 1 ? '' : 's'} all six certificate lines exactly.</p></div>`
+    : `<div class="status bad"><h2>Not explained: ask for the loan file</h2><p>No combination of known conventions reproduces the borrower's certificate, so the agent refuses to force a fit.</p></div>`;
+  const metrics = `<div class="metrics"><div><b>${r.res.runs.toLocaleString()}</b><span>combinations tested</span></div><div><b>${r.res.first ? '#' + r.res.first : 'none'}</b><span>first exact match</span></div><div><b>${r.ms < 1 ? '<1' : Math.round(r.ms)} ms</b><span>in your browser</span></div></div>`;
+  const loanRows = s => s.sample.length ? `<details><summary>${s.flipped.toLocaleString()} loans changed status (sample)</summary><div class="loans"><table class="stack"><thead><tr><th>Loan</th><th>Obligor</th><th>Balance</th><th>Now</th><th>Rule</th></tr></thead><tbody>${s.sample.map(l => `<tr><td>${l.id}</td><td>${l.obligor}</td><td>${T.money(l.balance)}</td><td>${l.now}</td><td>${l.why}</td></tr>`).join('')}</tbody></table></div></details>` : '';
+  const strips = steps.map(s => `<div class="strip"><div class="top"><span><span class="tag">${s.h.clause}</span> ${s.h.text}</span><span class="amt">${s.delta >= 0 ? '+' : ''}${T.money(s.delta)}</span></div><div class="bar"><i style="width:${Math.max(1, Math.abs(s.delta) / maxD * 100)}%"></i></div><div class="meta">Running total ${T.money(s.running)}${s.flipped ? ` · ${s.flipped.toLocaleString()} loans worth ${T.money(s.flippedBalance)} change eligibility` : ''}</div>${loanRows(s)}</div>`).join('');
+  const resid = ok ? '' : `<div class="strip res"><div class="top"><span><span class="tag red">Unexplained</span> Left over after the closest fit</span><span class="amt">${T.money(r.res.residual.borrowing_base)}</span></div><div class="bar"><i style="width:${Math.max(1, Math.abs(r.res.residual.borrowing_base) / maxD * 100)}%"></i></div><div class="meta">${T.LINES.filter(k => Math.abs(r.res.residual[k]) >= 0.01).map(k => `${T.LINE_LABEL[k]} ${T.money(r.res.residual[k])}`).join(' · ')}</div></div>`;
+  const water = `<div class="sec"><h3>Dollar waterfall</h3><div class="strip"><div class="top"><span>Your borrowing base</span><span class="amt">${T.money(L.borrowing_base)}</span></div></div>${strips}${resid}<div class="strip end"><div class="top"><span>Borrower's certificate</span><span class="amt">${T.money(B.borrowing_base)} ${ok ? '· matched' : ''}</span></div></div></div>`;
+  // answer key
+  const truth = dispute.truth, sol = r.res.solutions[0] || [];
+  let verdict;
+  if (dispute.offMenu) verdict = ok ? 'The agent found an exact fit even though the tape was altered. Treat with care.' : 'Correct: the borrower used an altered tape, and the agent refused to force a fit.';
+  else if (!ok) verdict = 'Missed: the agent found no exact fit.';
+  else if (T.sameSet(sol, truth)) verdict = 'Correct: the agent found exactly what the borrower did.';
+  else if (r.res.solutions.some(s => T.sameSet(s, truth))) verdict = 'Found, but another combination also fits exactly. The agent flags this.';
+  else verdict = 'The agent found a different set that produces identical certificates. Some of your changes had no effect on any line, so no one could detect them from the numbers.';
+  const key = `<details class="sec"><summary>Answer key: what the borrower really did</summary><div class="key"><ul>${truth.length ? truth.map(h => `<li>${h.text} (${h.clause})</li>`).join('') : '<li>Followed the agreement</li>'}${dispute.offMenu ? '<li>Worked from a tape missing 8 loans</li>' : ''}</ul><p class="verdict">${verdict}</p></div></details>`;
+  const trace = `<details><summary>Agent trace: hypothesis ranking</summary><ol class="ranked">${r.ranked.slice(0, 8).map(h => `<li><code>${h.id}</code></li>`).join('')}</ol><p class="note">${r.mode === 'brute' ? 'Brute force tests the menu in a fixed order.' : 'Ranked from which certificate lines moved. The ranking only changes the search order; code checks every answer.'}</p></details>`;
+  const others = r.others.length ? `<p class="note">Also matches exactly: ${r.others.join('; ')}</p>` : '';
+  const email = `<div class="sec"><div class="copyrow"><h3>Draft email to the borrower</h3><button type="button" id="copy">Copy</button></div><textarea id="email" aria-label="Draft email to the borrower">${r.ex.email.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</textarea></div>`;
+  $('result').innerHTML = head + metrics + water + `<div class="sec"><h3>What happened</h3><p>${r.ex.summary}</p>${others}</div>` + email + key + trace;
+  $('copy').onclick = async () => { try { await navigator.clipboard.writeText($('email').value); $('copy').textContent = 'Copied'; } catch { $('email').select(); $('copy').textContent = 'Press Ctrl+C'; } setTimeout(() => { const c = $('copy'); if (c) c.textContent = 'Copy'; }, 1800); };
+}
+
+function changed() { build(); idle('Certificates updated. Press Run tie-out agent.'); }
+
+document.querySelectorAll('input[name=tab]').forEach(e => e.addEventListener('change', () => {
+  $('p-random').hidden = tab() !== 'random'; $('p-borrower').hidden = tab() !== 'borrower'; changed();
+}));
+['seed', 'causes', 'offmenu', 'offmenu2'].forEach(id => $(id).addEventListener('change', changed));
+$('knobs').addEventListener('change', changed);
+$('next').addEventListener('click', () => { $('seed').value = (parseInt($('seed').value, 10) || 0) + 1; build(); run(); });
+$('reset').addEventListener('click', () => { T.KNOBS.forEach(k => { $('k-' + k.name).value = '0'; }); $('offmenu2').checked = false; changed(); });
+$('run').addEventListener('click', run);
+$('mode').addEventListener('change', () => { if (last) run(); });
+
+// 40-dispute evaluation
+$('evalbtn').addEventListener('click', () => {
+  const btn = $('evalbtn'); btn.disabled = true;
+  const N = 40, modes = ['heuristic', 'brute'], agg = {};
+  modes.forEach(m => { agg[m] = { found: 0, top: 0, flagged: 0, amb: 0, firsts: [], ms: 0 }; });
+  let i = 0, on = 0, off = 0;
+  const step = () => {
+    const end = Math.min(N, i + 4);
+    for (; i < end; i++) {
+      const seed = 1000 + i, om = seed % 5 === 0, d = T.makeDispute(tape, seed, null, om);
+      om ? off++ : on++;
+      modes.forEach(m => {
+        const r = T.runTieout(tape, d, m), a = agg[m], sols = r.res.solutions;
+        a.ms += r.ms;
+        if (om) { if (!sols.length) a.flagged++; }
+        else {
+          if (sols.some(s => T.sameSet(s, d.truth))) a.found++;
+          if (sols.length && T.sameSet(sols[0], d.truth)) a.top++;
+          if (sols.length > 1) a.amb++;
+          if (r.res.first) a.firsts.push(r.res.first);
+        }
+      });
+    }
+    $('progbar').style.width = (i / N * 100) + '%';
+    if (i < N) { setTimeout(step, 0); return; }
+    const med = a => { const s = a.firsts.slice().sort((x, y) => x - y), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : '–'; };
+    const rows = [
+      ['Exact reproduction, true causes found', m => `${agg[m].found} of ${on}`],
+      ['True causes ranked first', m => `${agg[m].top} of ${on}`],
+      ['Stale-tape cases correctly refused', m => `${agg[m].flagged} of ${off}`],
+      ['Ambiguous cases', m => agg[m].amb],
+      ['Median combinations to first match', m => med(agg[m])],
+      ['Average time per dispute', m => (agg[m].ms / N).toFixed(1) + ' ms']
+    ];
+    $('evalout').innerHTML = `<table><thead><tr><th>Metric</th><th>Ranked</th><th>Brute force</th></tr></thead><tbody>${rows.map(([l, f]) => `<tr><td>${l}</td><td>${f('heuristic')}</td><td>${f('brute')}</td></tr>`).join('')}</tbody></table>`;
+    $('evalnote').textContent = `Done: ${N} disputes (${on} with known causes, ${off} with a stale tape), measured just now in your browser.`;
+    btn.disabled = false;
+  };
+  $('progbar').style.width = '0'; setTimeout(step, 0);
+});
+
+const start = () => { $('p-random').hidden = tab() !== 'random'; $('p-borrower').hidden = tab() !== 'borrower'; build(); run(); };
+if (document.readyState === 'loading') addEventListener('DOMContentLoaded', start); else start();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
