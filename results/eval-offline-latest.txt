@@ -1,0 +1,65 @@
+1000 ['advance_rate=0.9', 'min_fico=580'] {'brute': (True, None), 'heuristic': (True, None)}
+1001 ['excluded_states=IL'] {'brute': (True, 7), 'heuristic': (True, 7)}
+1002 ['conc_limit=0.015', 'excluded_states=none', 'min_fico=620'] {'brute': (True, 464), 'heuristic': (True, 377)}
+1003 ['advance_rate=0.8', 'rounding=cents'] {'brute': (True, 153), 'heuristic': (True, 78)}
+1004 ['dpd_max=90', 'min_fico=620'] {'brute': (True, 29), 'heuristic': (True, 29)}
+1005 ['advance_rate=0.9', 'conc_limit=0.015'] {'brute': (True, None), 'heuristic': (True, None)}
+1006 ['dpd_max=30', 'excluded_states=none'] {'brute': (True, 34), 'heuristic': (True, 34)}
+1007 ['excluded_states=NY'] {'brute': (True, 6), 'heuristic': (True, 6)}
+1008 ['balance_basis=principal_plus_interest', 'conc_limit=0.025', 'dpd_max=90'] {'brute': (True, 515), 'heuristic': (True, 234)}
+1009 ['dpd_field=dpd_paid_through'] {'brute': (True, 1), 'heuristic': (True, 1)}
+1010 ['conc_limit=0.015', 'dpd_max=90', 'excluded_states=none'] {'brute': (True, None), 'heuristic': (True, None)}
+1011 ['dpd_field=dpd_paid_through', 'exclude_modified=False'] {'brute': (True, 33), 'heuristic': (True, 33)}
+1012 ['excluded_states=NY', 'min_fico=620'] {'brute': (True, 41), 'heuristic': (True, 41)}
+1013 ['exclude_modified=False', 'excluded_states=NY'] {'brute': (True, 62), 'heuristic': (True, 62)}
+1014 ['dpd_field=dpd_paid_through', 'exclude_modified=False', 'excluded_states=none'] {'brute': (True, 228), 'heuristic': (True, 228)}
+1015 ['cutoff_date=2026-07-15'] {'brute': (True, None), 'heuristic': (True, None)}
+1016 ['advance_rate=0.9', 'excluded_states=NY'] {'brute': (True, 91), 'heuristic': (True, 27)}
+1017 ['conc_limit=0.015', 'excluded_states=IL'] {'brute': (True, 107), 'heuristic': (True, 84)}
+1018 ['advance_rate=0.9', 'min_fico=580'] {'brute': (True, 73), 'heuristic': (True, 23)}
+1019 ['balance_basis=principal_plus_interest'] {'brute': (True, 11), 'heuristic': (True, 1)}
+1020 ['dpd_field=dpd_paid_through'] {'brute': (True, None), 'heuristic': (True, None)}
+1021 ['conc_limit=0.025', 'excluded_states=NY', 'rounding=round'] {'brute': (True, 762), 'heuristic': (True, 697)}
+1022 ['conc_limit=0.015'] {'brute': (True, 14), 'heuristic': (True, 1)}
+1023 ['conc_base=gross', 'conc_limit=0.025'] {'brute': (True, 158), 'heuristic': (True, 21)}
+1024 ['conc_base=gross'] {'brute': (True, 16), 'heuristic': (True, 3)}
+1025 ['dpd_max=30'] {'brute': (True, None), 'heuristic': (True, None)}
+1026 ['conc_base=gross'] {'brute': (True, 16), 'heuristic': (True, 3)}
+1027 ['min_fico=580'] {'brute': (True, 4), 'heuristic': (True, 4)}
+1028 ['advance_rate=0.9', 'exclude_modified=False'] {'brute': (True, 116), 'heuristic': (True, 38)}
+1029 ['balance_basis=principal_plus_interest', 'conc_limit=0.025', 'rounding=round'] {'brute': (True, 830), 'heuristic': (True, 574)}
+1030 ['conc_limit=0.015'] {'brute': (True, None), 'heuristic': (True, None)}
+1031 ['conc_limit=0.015', 'dpd_max=30', 'rounding=cents'] {'brute': (True, 658), 'heuristic': (True, 568)}
+1032 ['conc_limit=0.015', 'rounding=cents'] {'brute': (True, 159), 'heuristic': (True, 88)}
+1033 ['exclude_modified=False'] {'brute': (True, 9), 'heuristic': (True, 9)}
+1034 ['dpd_max=90'] {'brute': (True, 3), 'heuristic': (True, 3)}
+1035 ['exclude_modified=False', 'min_fico=620'] {'brute': (True, None), 'heuristic': (True, None)}
+1036 ['dpd_max=90', 'rounding=cents'] {'brute': (True, 103), 'heuristic': (True, 103)}
+1037 ['conc_limit=0.025'] {'brute': (True, 15), 'heuristic': (True, 2)}
+1038 ['dpd_max=90'] {'brute': (True, 3), 'heuristic': (True, 3)}
+1039 ['excluded_states=IL'] {'brute': (True, 7), 'heuristic': (True, 7)}
+{
+  "brute": {
+    "on_menu_disputes": 32,
+    "exact_reproduction": 1.0,
+    "true_cause_found": 1.0,
+    "top_explanation_correct": 1.0,
+    "off_menu_disputes": 8,
+    "off_menu_correctly_flagged_unexplained": 1.0,
+    "ambiguous_cases": 0,
+    "median_runs_to_first_match": 37.5,
+    "mean_seconds": 0.99
+  },
+  "heuristic": {
+    "on_menu_disputes": 32,
+    "exact_reproduction": 1.0,
+    "true_cause_found": 1.0,
+    "top_explanation_correct": 1.0,
+    "off_menu_disputes": 8,
+    "off_menu_correctly_flagged_unexplained": 1.0,
+    "ambiguous_cases": 0,
+    "median_runs_to_first_match": 28.0,
+    "mean_seconds": 1.07
+  },
+  "n_disputes": 40
+}
